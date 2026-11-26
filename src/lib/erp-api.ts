@@ -6075,7 +6075,7 @@ router.get('/audit_logs', authenticateToken, async (req: AuthRequest, res) => {
     let query = 'SELECT * FROM audit_logs';
     const params: any[] = [];
     const conditions: string[] = [
-      "action NOT IN ('FILTER')",
+      "action NOT IN ('FILTER', 'VIEW')",
       "details NOT LIKE 'VIEW in module%'",
       "details NOT LIKE 'FILTER in module%'",
       "details NOT LIKE 'CREATE in module AUTH%'"
@@ -6185,6 +6185,15 @@ router.get('/activity_logs', authenticateToken, async (req: AuthRequest, res) =>
         params.push(rawUserList);
         const pIdx = params.length;
         conditions.push(`(user_id = ANY($${pIdx}) OR username = ANY($${pIdx}))`);
+      }
+    }
+
+    // Optional action filtering
+    if (req.query.actions) {
+      const rawActions = String(req.query.actions).split(',').map(s => s.trim()).filter(Boolean);
+      if (rawActions.length > 0) {
+        params.push(rawActions);
+        conditions.push(`action = ANY($${params.length})`);
       }
     }
 

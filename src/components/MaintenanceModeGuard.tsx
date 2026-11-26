@@ -26,7 +26,7 @@ export const MaintenanceModeGuard: React.FC<Props> = ({ children }) => {
     return () => clearInterval(interval);
   }, []);
 
-  if (loading || checking) return null;
+  if (loading && !user) return null;
 
   const isBypassed = user && (user.role === 'super_admin' || (Array.isArray(config?.allowed_users) && config.allowed_users.includes(user.id)));
 

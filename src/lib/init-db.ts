@@ -1161,10 +1161,12 @@ export async function initDatabase() {
 
     if (await checkColumnExists('activity_logs', 'created_at')) {
       await safeQuery('CREATE INDEX IF NOT EXISTS "idx_activity_logs_company_at" ON "activity_logs"("company_id", "created_at" DESC);', 'activity_logs index');
+      await safeQuery('CREATE INDEX IF NOT EXISTS "idx_activity_logs_action_id" ON "activity_logs"("action", "id" DESC);', 'activity_logs action_id index');
     }
     
     if (await checkColumnExists('audit_logs', 'created_at')) {
       await safeQuery('CREATE INDEX IF NOT EXISTS "idx_audit_logs_company_at" ON "audit_logs"("company_id", "created_at" DESC);', 'audit_logs index');
+      await safeQuery('CREATE INDEX IF NOT EXISTS "idx_audit_logs_non_view_at" ON "audit_logs"("created_at" DESC) WHERE action NOT IN (\'FILTER\', \'VIEW\');', 'audit_logs non_view_at index');
     }
 
     if (await checkColumnExists('journal_entries', 'created_at')) {

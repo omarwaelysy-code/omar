@@ -28,9 +28,24 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<User | null>(() => {
+    try {
+      const token = localStorage.getItem('auth_token');
+      const savedUser = localStorage.getItem('auth_user');
+      if (token && savedUser) {
+        return JSON.parse(savedUser);
+      }
+    } catch (e) {
+      // ignore parse errors
+    }
+    return null;
+  });
   const [userMemberships, setUserMemberships] = useState<User[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState<boolean>(() => {
+    const token = localStorage.getItem('auth_token');
+    const savedUser = localStorage.getItem('auth_user');
+    return Boolean(token && !savedUser);
+  });
   const [subscriptionExpiredDetails, setSubscriptionExpiredDetails] = useState<{ expired: boolean; expiryDate: string; companyName: string; reason: string }>({
     expired: false,
     expiryDate: '',
@@ -115,12 +130,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  const checkCompanyExpiry = async (companyId: string): Promise<{ isExpired: boolean; endDateStr: string; companyName: string; reason: string }> => {
+  const checkCompanyExpiry = async (companyId: string, preloadedCompany?: any): Promise<{ isExpired: boolean; endDateStr: string; companyName: string; reason: string }> => {
     if (!companyId || companyId === 'system' || companyId === 'SYSTEM') {
       return { isExpired: false, endDateStr: '', companyName: '', reason: '' };
     }
     try {
-      const comp = await dbService.get<any>('companies', companyId);
+      const comp = preloadedCompany || await dbService.get<any>('companies', companyId);
       if (comp) {
         const nowStr = new Date().toISOString().slice(0, 10);
         const endDateStr = comp.subscription_end || comp.subscription_expiry ? new Date(comp.subscription_end || comp.subscription_expiry).toISOString().slice(0, 10) : '';
@@ -143,69 +158,77 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const fetchProfile = async (userId: string, email: string) => {
     try {
-
-      // Query all user documents that have this email or ID
-      let membershipsData: any[] = await dbService.query('users', [
-        { field: 'email', operator: '==', value: email }
+      // Fetch user memberships and companies list in parallel instead of sequential loops
+      const [queriedMemberships, allCompaniesList] = await Promise.all([
+        dbService.query<any>('users', [{ field: 'email', operator: '==', value: email }]).catch(() => []),
+        dbService.listAll<any>('companies').catch(() => [])
       ]);
-      
+
+      let membershipsData: any[] = queriedMemberships;
       if (membershipsData.length === 0) {
-        const directDoc = await dbService.get<any>('users', userId);
+        const directDoc = await dbService.get<any>('users', userId).catch(() => null);
         if (directDoc) membershipsData.push(directDoc);
       }
 
-      const memberships: User[] = [];
-      let hasSuperAdminRole = false;
+      const companiesMap = new Map<string, any>();
+      if (Array.isArray(allCompaniesList)) {
+        for (const comp of allCompaniesList) {
+          if (comp && comp.id) companiesMap.set(comp.id, comp);
+        }
+      }
 
+      let hasSuperAdminRole = false;
       for (const userData of membershipsData) {
-        let companyName = 'شركة غير معروفة';
-        let effectivePerms = userData.permissions || {};
-        
         if (userData.role === 'super_admin' || userData.company_id === 'system' || userData.company_id === 'SYSTEM') {
           hasSuperAdminRole = true;
         }
-
-        if (userData.company_id) {
-          const company = await dbService.get<any>('companies', userData.company_id);
-          if (company) {
-            companyName = company.name;
-          }
-          
-          try {
-            const companyRoles = await dbService.list<any>('roles', userData.company_id);
-            effectivePerms = computeEffectivePermissions(userData, companyRoles);
-          } catch (roleErr) {
-            console.error('Error computing effective permissions for membership:', roleErr);
-          }
-        }
-        
-        memberships.push({
-          ...userData,
-          permissions: effectivePerms,
-          company_name: companyName
-        });
       }
 
-      if (hasSuperAdminRole) {
-        try {
-          const allCompanies = await dbService.listAll<any>('companies');
-          const baseUser = membershipsData[0] || {};
-          for (const comp of allCompanies) {
-            if (!comp.id || comp.id === 'system' || comp.id === 'SYSTEM' || comp.code === 'SYS-ROOT') continue;
-            if (!memberships.some(m => m.company_id === comp.id)) {
-              memberships.push({
-                ...baseUser,
-                id: baseUser.id || userId,
-                email: email,
-                company_id: comp.id,
-                company_name: comp.name || 'شركة',
-                role: 'super_admin',
-                permissions: {}
-              });
+      const memberships: User[] = await Promise.all(
+        membershipsData.map(async (userData) => {
+          let companyName = 'شركة غير معروفة';
+          let effectivePerms = userData.permissions || {};
+
+          if (userData.company_id) {
+            const company = companiesMap.get(userData.company_id) || await dbService.get<any>('companies', userData.company_id).catch(() => null);
+            if (company) {
+              companiesMap.set(userData.company_id, company);
+              companyName = company.name;
+            }
+
+            if (userData.role !== 'super_admin' && userData.company_id !== 'system' && userData.company_id !== 'SYSTEM') {
+              try {
+                const companyRoles = await dbService.list<any>('roles', userData.company_id);
+                effectivePerms = computeEffectivePermissions(userData, companyRoles);
+              } catch (roleErr) {
+                console.error('Error computing effective permissions for membership:', roleErr);
+              }
             }
           }
-        } catch (compErr) {
-          console.error('Error fetching all companies for super_admin:', compErr);
+
+          return {
+            ...userData,
+            permissions: effectivePerms,
+            company_name: companyName
+          };
+        })
+      );
+
+      if (hasSuperAdminRole && Array.isArray(allCompaniesList)) {
+        const baseUser = membershipsData[0] || {};
+        for (const comp of allCompaniesList) {
+          if (!comp.id || comp.id === 'system' || comp.id === 'SYSTEM' || comp.code === 'SYS-ROOT') continue;
+          if (!memberships.some(m => m.company_id === comp.id)) {
+            memberships.push({
+              ...baseUser,
+              id: baseUser.id || userId,
+              email: email,
+              company_id: comp.id,
+              company_name: comp.name || 'شركة',
+              role: 'super_admin',
+              permissions: {}
+            });
+          }
         }
       }
 
@@ -215,9 +238,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         const emailKey = (email || '').toLowerCase().trim();
         const history = getCompanyHistory(emailKey, userId);
 
-        // Build candidate list in strict priority order:
-        // 1. Companies from history in MRU order (index 0 = last opened company, index 1 = one before it, etc.)
-        // 2. Any other memberships not yet in history
         const candidateCompanyIds: string[] = [];
         for (const compId of history) {
           if (memberships.some(m => m.company_id === compId) && !candidateCompanyIds.includes(compId)) {
@@ -238,12 +258,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           reason: ''
         };
 
-        // Check each candidate in order: last opened -> previous opened -> ...
         for (const compId of candidateCompanyIds) {
           const m = memberships.find(mem => mem.company_id === compId);
           if (!m) continue;
 
-          const check = await checkCompanyExpiry(compId);
+          const check = await checkCompanyExpiry(compId, companiesMap.get(compId));
           if (!check.isExpired) {
             selectedMembership = m;
             selectedExpiryCheck = check;

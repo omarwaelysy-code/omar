@@ -1,56 +1,55 @@
 import React, { useState } from 'react';
 import { useAuth } from './contexts/AuthContext';
 import { Layout } from './components/Layout';
-import { Dashboard } from './pages/Dashboard';
-import { Customers } from './pages/Customers';
-import { Employees } from './pages/Employees';
-import { Products } from './pages/Products';
-import { Warehouses } from './pages/Warehouses';
-import { ItemGroups } from './pages/ItemGroups';
-import { Suppliers } from './pages/Suppliers';
-import { Expenses } from './pages/Expenses';
-import { PaymentMethods } from './pages/PaymentMethods';
-import { SalesOrders } from './pages/SalesOrders';
-import { PurchaseOrders } from './pages/PurchaseOrders';
-import { GoodsReceipts } from './pages/GoodsReceipts';
-import { CustomerDiscounts } from './pages/CustomerDiscounts';
-import { SupplierDiscounts } from './pages/SupplierDiscounts';
-import { CustomerSettlements } from './pages/CustomerSettlements';
-import { SupplierSettlements } from './pages/SupplierSettlements';
-import { CashTransfers } from './pages/CashTransfers';
-import { WarehouseTransfers } from './pages/WarehouseTransfers';
-import { OpeningStockBalances } from './pages/OpeningStockBalances';
-import { StockAdjustments } from './pages/StockAdjustments';
-import { Users } from './pages/Users';
-import { CustomerStatement } from './pages/CustomerStatement';
-import { SupplierStatement } from './pages/SupplierStatement';
-import { StockCardReport } from './pages/StockCardReport';
-import { StockBalancesReport } from './pages/StockBalancesReport';
-import { CustomerBalances } from './pages/CustomerBalances';
-import { SupplierBalances } from './pages/SupplierBalances';
-import { ExpensesReport } from './pages/ExpensesReport';
-// import { CashReport } from './pages/CashReport';
-import { CashBalances } from './pages/CashBalances';
-import { CompanySettings } from './pages/CompanySettings';
-import { CurrencySettings } from './pages/CurrencySettings';
-import { EtaSettings } from './pages/EtaSettings';
-import Currencies from './pages/Currencies';
-import { AccountTypes } from './pages/AccountTypes';
-import { Accounts } from './pages/Accounts';
-import { ChartOfAccounts } from './pages/ChartOfAccounts';
-import { JournalEntries } from './pages/JournalEntries';
-import { IntegrityDashboard } from './pages/IntegrityDashboard';
-import { DiscountSettings } from './pages/DiscountSettings';
-import { DefaultAccountsSettings } from './pages/DefaultAccountsSettings';
-import { BackupRestore } from './pages/BackupRestore';
-import { PeriodClosing } from './pages/PeriodClosing';
 import { Login } from './pages/Login';
 import { Register } from './pages/Register';
-import { DashboardBuilder } from './pages/DashboardBuilder';
 import { LandingPage } from './pages/LandingPage';
 import { NotFound } from './pages/NotFound';
 
-// Lazy load heavy screens for optimized bundle size & faster initial load
+// Lazy load screens for optimized bundle size & fast initial load
+const Dashboard = React.lazy(() => import('./pages/Dashboard').then(m => ({ default: m.Dashboard })));
+const Customers = React.lazy(() => import('./pages/Customers').then(m => ({ default: m.Customers })));
+const Employees = React.lazy(() => import('./pages/Employees').then(m => ({ default: m.Employees })));
+const Products = React.lazy(() => import('./pages/Products').then(m => ({ default: m.Products })));
+const Warehouses = React.lazy(() => import('./pages/Warehouses').then(m => ({ default: m.Warehouses })));
+const ItemGroups = React.lazy(() => import('./pages/ItemGroups').then(m => ({ default: m.ItemGroups })));
+const Suppliers = React.lazy(() => import('./pages/Suppliers').then(m => ({ default: m.Suppliers })));
+const Expenses = React.lazy(() => import('./pages/Expenses').then(m => ({ default: m.Expenses })));
+const PaymentMethods = React.lazy(() => import('./pages/PaymentMethods').then(m => ({ default: m.PaymentMethods })));
+const SalesOrders = React.lazy(() => import('./pages/SalesOrders').then(m => ({ default: m.SalesOrders })));
+const PurchaseOrders = React.lazy(() => import('./pages/PurchaseOrders').then(m => ({ default: m.PurchaseOrders })));
+const GoodsReceipts = React.lazy(() => import('./pages/GoodsReceipts').then(m => ({ default: m.GoodsReceipts })));
+const CustomerDiscounts = React.lazy(() => import('./pages/CustomerDiscounts').then(m => ({ default: m.CustomerDiscounts })));
+const SupplierDiscounts = React.lazy(() => import('./pages/SupplierDiscounts').then(m => ({ default: m.SupplierDiscounts })));
+const CustomerSettlements = React.lazy(() => import('./pages/CustomerSettlements').then(m => ({ default: m.CustomerSettlements })));
+const SupplierSettlements = React.lazy(() => import('./pages/SupplierSettlements').then(m => ({ default: m.SupplierSettlements })));
+const CashTransfers = React.lazy(() => import('./pages/CashTransfers').then(m => ({ default: m.CashTransfers })));
+const WarehouseTransfers = React.lazy(() => import('./pages/WarehouseTransfers').then(m => ({ default: m.WarehouseTransfers })));
+const OpeningStockBalances = React.lazy(() => import('./pages/OpeningStockBalances').then(m => ({ default: m.OpeningStockBalances })));
+const StockAdjustments = React.lazy(() => import('./pages/StockAdjustments').then(m => ({ default: m.StockAdjustments })));
+const Users = React.lazy(() => import('./pages/Users').then(m => ({ default: m.Users })));
+const CustomerStatement = React.lazy(() => import('./pages/CustomerStatement').then(m => ({ default: m.CustomerStatement })));
+const SupplierStatement = React.lazy(() => import('./pages/SupplierStatement').then(m => ({ default: m.SupplierStatement })));
+const StockCardReport = React.lazy(() => import('./pages/StockCardReport').then(m => ({ default: m.StockCardReport })));
+const StockBalancesReport = React.lazy(() => import('./pages/StockBalancesReport').then(m => ({ default: m.StockBalancesReport })));
+const CustomerBalances = React.lazy(() => import('./pages/CustomerBalances').then(m => ({ default: m.CustomerBalances })));
+const SupplierBalances = React.lazy(() => import('./pages/SupplierBalances').then(m => ({ default: m.SupplierBalances })));
+const ExpensesReport = React.lazy(() => import('./pages/ExpensesReport').then(m => ({ default: m.ExpensesReport })));
+const CashBalances = React.lazy(() => import('./pages/CashBalances').then(m => ({ default: m.CashBalances })));
+const CompanySettings = React.lazy(() => import('./pages/CompanySettings').then(m => ({ default: m.CompanySettings })));
+const CurrencySettings = React.lazy(() => import('./pages/CurrencySettings').then(m => ({ default: m.CurrencySettings })));
+const EtaSettings = React.lazy(() => import('./pages/EtaSettings').then(m => ({ default: m.EtaSettings })));
+const Currencies = React.lazy(() => import('./pages/Currencies'));
+const AccountTypes = React.lazy(() => import('./pages/AccountTypes').then(m => ({ default: m.AccountTypes })));
+const Accounts = React.lazy(() => import('./pages/Accounts').then(m => ({ default: m.Accounts })));
+const ChartOfAccounts = React.lazy(() => import('./pages/ChartOfAccounts').then(m => ({ default: m.ChartOfAccounts })));
+const JournalEntries = React.lazy(() => import('./pages/JournalEntries').then(m => ({ default: m.JournalEntries })));
+const IntegrityDashboard = React.lazy(() => import('./pages/IntegrityDashboard').then(m => ({ default: m.IntegrityDashboard })));
+const DiscountSettings = React.lazy(() => import('./pages/DiscountSettings').then(m => ({ default: m.DiscountSettings })));
+const DefaultAccountsSettings = React.lazy(() => import('./pages/DefaultAccountsSettings').then(m => ({ default: m.DefaultAccountsSettings })));
+const BackupRestore = React.lazy(() => import('./pages/BackupRestore').then(m => ({ default: m.BackupRestore })));
+const PeriodClosing = React.lazy(() => import('./pages/PeriodClosing').then(m => ({ default: m.PeriodClosing })));
+const DashboardBuilder = React.lazy(() => import('./pages/DashboardBuilder').then(m => ({ default: m.DashboardBuilder })));
 const Invoices = React.lazy(() => import('./pages/Invoices').then(m => ({ default: m.Invoices })));
 const PurchaseInvoices = React.lazy(() => import('./pages/PurchaseInvoices').then(m => ({ default: m.PurchaseInvoices })));
 const Receipts = React.lazy(() => import('./pages/Receipts').then(m => ({ default: m.Receipts })));
@@ -92,37 +91,31 @@ const DataCountsValues = React.lazy(() => import('./pages/DataCountsValues').the
 const AgingReport = React.lazy(() => import('./pages/AgingReport').then(m => ({ default: m.AgingReport })));
 const TransactionsSearch = React.lazy(() => import('./pages/TransactionsSearch').then(m => ({ default: m.TransactionsSearch })));
 const InternalMail = React.lazy(() => import('./pages/InternalMail').then(m => ({ default: m.InternalMail })));
+const SuperAdminDashboard = React.lazy(() => import('./pages/SuperAdminDashboard').then(m => ({ default: m.SuperAdminDashboard })));
+const SystemCheck = React.lazy(() => import('./pages/SystemCheck').then(m => ({ default: m.SystemCheck })));
+const OperationCategories = React.lazy(() => import('./pages/OperationCategories').then(m => ({ default: m.OperationCategories })));
+const OperationFields = React.lazy(() => import('./pages/OperationFields').then(m => ({ default: m.OperationFields })));
+const Operations = React.lazy(() => import('./pages/Operations').then(m => ({ default: m.Operations })));
+const Departments = React.lazy(() => import('./pages/Departments').then(m => ({ default: m.Departments })));
+const CostCenters = React.lazy(() => import('./pages/CostCenters').then(m => ({ default: m.CostCenters })));
+const Templates = React.lazy(() => import('./pages/Templates').then(m => ({ default: m.Templates })));
+const ContactMessages = React.lazy(() => import('./pages/ContactMessages').then(m => ({ default: m.ContactMessages })));
 
 import { useNavigation } from './contexts/NavigationContext';
 import { useLanguage } from './contexts/LanguageContext';
 
-import { AIAssistant } from './components/AIAssistant';
 import DatabaseError from './components/DatabaseError';
-
-import { SuperAdminDashboard } from './pages/SuperAdminDashboard';
-import { SystemCheck } from './pages/SystemCheck';
 import { MaintenanceModeGuard } from './components/MaintenanceModeGuard';
 import { ChangePasswordModal } from './components/ChangePasswordModal';
-import { OperationCategories } from './pages/OperationCategories';
-import { OperationFields } from './pages/OperationFields';
-import { Operations } from './pages/Operations';
-import { Departments } from './pages/Departments';
-import { CostCenters } from './pages/CostCenters';
-import { Templates } from './pages/Templates';
 import { UnifiedPrintEngine } from './components/UnifiedPrintEngine';
-
 import { LoadingScreen } from './components/LoadingScreen';
-import { AnimatePresence } from 'framer-motion';
-
 import { SubscriptionExpiredScreen } from './components/SubscriptionExpiredScreen';
-import { ContactMessages } from './pages/ContactMessages';
 
 export default function App() {
   const { t, dir } = useLanguage();
   const { isAuthenticated, loading: authLoading, isSuperAdmin, user, isSubscriptionExpired } = useAuth();
   const { currentPage, setCurrentPage, openTabs, activeTabId } = useNavigation();
   const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
-  const [loading, setLoading] = useState(true);
   const [dbError, setDbError] = useState<string | null>(null);
   const [currentPath, setCurrentPath] = useState(window.location.pathname);
 
@@ -141,14 +134,6 @@ export default function App() {
     setCurrentPath(path);
   };
 
-  React.useEffect(() => {
-    // Initial load handling
-    const timer = setTimeout(() => {
-      setLoading(false);
-    }, 500);
-    return () => clearTimeout(timer);
-  }, []);
-
   if (dbError) {
     return <DatabaseError error={dbError} />;
   }
@@ -156,56 +141,60 @@ export default function App() {
   return (
     <div className={`min-h-screen bg-stone-50 font-sans text-stone-900 ${dir === 'rtl' ? 'rtl' : 'ltr'}`} dir={dir}>
       <UnifiedPrintEngine />
-      <AnimatePresence mode="wait">
-        {loading ? (
-          <LoadingScreen key="loading" />
-        ) : (
-          <MaintenanceModeGuard key="app">
-            <ChangePasswordModal />
-            {!isAuthenticated ? (
-              currentPath === '/login' || currentPath === '/register' ? (
-                <div className="min-h-screen bg-zinc-50 flex items-center justify-center p-4">
-                  {authMode === 'login' ? (
-                    <Login onToggle={() => setAuthMode('register')} onBack={() => navigateTo('/')} />
-                  ) : (
-                    <Register onToggle={() => setAuthMode('login')} onBack={() => navigateTo('/')} />
-                  )}
-                </div>
-              ) : (
-                <LandingPage
-                  onGetStarted={() => navigateTo('/login')}
-                  onLogin={() => navigateTo('/login')}
-                />
-              )
-            ) : isSubscriptionExpired && window.location.pathname !== '/super-admin@m@r2020' ? (
-              <SubscriptionExpiredScreen />
+      {authLoading && !user ? (
+        <LoadingScreen key="loading" />
+      ) : (
+        <MaintenanceModeGuard key="app">
+          <ChangePasswordModal />
+          {!isAuthenticated ? (
+            currentPath === '/login' || currentPath === '/register' ? (
+              <div className="min-h-screen bg-zinc-50 flex items-center justify-center p-4">
+                {authMode === 'login' ? (
+                  <Login onToggle={() => setAuthMode('register')} onBack={() => navigateTo('/')} />
+                ) : (
+                  <Register onToggle={() => setAuthMode('login')} onBack={() => navigateTo('/')} />
+                )}
+              </div>
             ) : (
-              <Layout onNavigate={setCurrentPage} currentPage={currentPage}>
-                <div className="relative w-full h-full">
-                  {window.location.pathname === '/super-admin@m@r2020' && isSuperAdmin ? (
+              <LandingPage
+                onGetStarted={() => navigateTo('/login')}
+                onLogin={() => navigateTo('/login')}
+              />
+            )
+          ) : isSubscriptionExpired && window.location.pathname !== '/super-admin@m@r2020' ? (
+            <SubscriptionExpiredScreen />
+          ) : (
+            <Layout onNavigate={setCurrentPage} currentPage={currentPage}>
+              <div className="relative w-full h-full">
+                {window.location.pathname === '/super-admin@m@r2020' && isSuperAdmin ? (
+                  <React.Suspense fallback={
+                    <div className="flex items-center justify-center p-20 w-full h-full min-h-[300px]">
+                      <div className="w-10 h-10 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin"></div>
+                    </div>
+                  }>
                     <SuperAdminDashboard />
-                  ) : (
-                    openTabs.map((tab) => (
-                      <div 
-                        key={tab.id} 
-                        className={activeTabId === tab.id ? 'block' : 'hidden'}
-                      >
-                        <React.Suspense fallback={
-                          <div className="flex items-center justify-center p-20 w-full h-full min-h-[300px]">
-                            <div className="w-10 h-10 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin"></div>
-                          </div>
-                        }>
-                          {getPageComponent(tab.id)}
-                        </React.Suspense>
-                      </div>
-                    ))
-                  )}
-                </div>
-              </Layout>
-            )}
-          </MaintenanceModeGuard>
-        )}
-      </AnimatePresence>
+                  </React.Suspense>
+                ) : (
+                  openTabs.map((tab) => (
+                    <div 
+                      key={tab.id} 
+                      className={activeTabId === tab.id ? 'block' : 'hidden'}
+                    >
+                      <React.Suspense fallback={
+                        <div className="flex items-center justify-center p-20 w-full h-full min-h-[300px]">
+                          <div className="w-10 h-10 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin"></div>
+                        </div>
+                      }>
+                        {getPageComponent(tab.id)}
+                      </React.Suspense>
+                    </div>
+                  ))
+                )}
+              </div>
+            </Layout>
+          )}
+        </MaintenanceModeGuard>
+      )}
     </div>
   );
 

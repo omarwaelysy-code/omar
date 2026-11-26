@@ -126,34 +126,40 @@ export const SuperAdminDashboard: React.FC<SuperAdminDashboardProps> = ({ initia
     try {
       setLoading(true);
       
-      const fetchResults = await Promise.allSettled([
+      const allowedActions = ['إضافة شركة جديدة', 'تعديل بيانات شركة', 'حذف شركة', 'إضافة مستخدم', 'حذف مستخدم'];
+
+      // 1. Fetch fast core data first so the dashboard opens immediately
+      const coreResults = await Promise.allSettled([
         dbService.listAll<Company>('companies'),
         dbService.listAll<User>('users'),
-        dbService.listAll<ActivityLog>('activity_logs'),
         MaintenanceService.getStatus(),
-        dbService.listAll<AuditLog>('audit_logs'),
         fetch('/api/subscriptions', { headers: { Authorization: `Bearer ${localStorage.getItem('auth_token')}` } }).then(res => res.json())
       ]);
       
-      const allCompanies = fetchResults[0].status === 'fulfilled' ? fetchResults[0].value : [];
-      const allUsers = fetchResults[1].status === 'fulfilled' ? fetchResults[1].value : [];
-      const allLogs = fetchResults[2].status === 'fulfilled' ? fetchResults[2].value : [];
-      const sysConfig = fetchResults[3].status === 'fulfilled' ? fetchResults[3].value : null;
-      const v2AuditLogs = fetchResults[4].status === 'fulfilled' ? fetchResults[4].value : [];
-      const allSubscriptions = fetchResults[5].status === 'fulfilled' && Array.isArray(fetchResults[5].value) ? fetchResults[5].value : [];
-      
-      const allowedActions = ['إضافة شركة جديدة', 'تعديل بيانات شركة', 'حذف شركة', 'إضافة مستخدم', 'حذف مستخدم'];
-      const filteredLogs = allLogs.filter(log => allowedActions.includes(log.action));
+      const allCompanies = coreResults[0].status === 'fulfilled' ? coreResults[0].value : [];
+      const allUsers = coreResults[1].status === 'fulfilled' ? coreResults[1].value : [];
+      const sysConfig = coreResults[2].status === 'fulfilled' ? coreResults[2].value : null;
+      const allSubscriptions = coreResults[3].status === 'fulfilled' && Array.isArray(coreResults[3].value) ? coreResults[3].value : [];
       
       setCompanies(allCompanies);
       setUsers(allUsers);
       setSubscriptions(allSubscriptions);
-      setLogs(filteredLogs.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()));
       setConfig(sysConfig);
-      setAuditLogs(v2AuditLogs.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()));
+      setLoading(false);
+
+      // 2. Fetch activity & audit logs asynchronously in the background without blocking UI
+      Promise.allSettled([
+        dbService.list<ActivityLog>('activity_logs', { limit: 200, actions: allowedActions.join(',') }),
+        dbService.list<AuditLog>('audit_logs', { limit: 250 })
+      ]).then((logResults) => {
+        const allLogs = logResults[0].status === 'fulfilled' && Array.isArray(logResults[0].value) ? logResults[0].value : [];
+        const v2AuditLogs = logResults[1].status === 'fulfilled' && Array.isArray(logResults[1].value) ? logResults[1].value : [];
+        const filteredLogs = allLogs.filter(log => allowedActions.includes(log.action));
+        setLogs(filteredLogs.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()));
+        setAuditLogs(v2AuditLogs.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()));
+      }).catch(() => {});
     } catch (error) {
       console.error('Error fetching super admin data:', error);
-    } finally {
       setLoading(false);
     }
   };
